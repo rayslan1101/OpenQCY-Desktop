@@ -44,7 +44,7 @@ jobs:
 
       - name: Build Windows installer
         shell: pwsh
-        run: ./scripts/build-installer.ps1 -Version 0.1.0 -SkipPublish
+        run: ./scripts/build-installer.ps1 -Version 1.0.0 -SkipPublish
 
       - name: Upload portable build
         uses: actions/upload-artifact@v7
