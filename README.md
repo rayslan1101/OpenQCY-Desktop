@@ -98,10 +98,10 @@ dotnet restore -r win-x64
 dotnet build -c Debug -p:Platform=x64 -p:RuntimeIdentifier=win-x64
 dotnet run -c Debug -p:Platform=x64 -p:RuntimeIdentifier=win-x64
 dotnet test tests/OpenQCY.Desktop.Tests.csproj -c Release
-pwsh ./scripts/build-installer.ps1 -Version 1.0.0
+pwsh ./scripts/build-installer.ps1 -Version 1.1.0
 ```
 
-The GitHub Actions pipeline builds both distributions. Pushing a semantic version tag such as `v1.0.0` publishes the installer, portable ZIP, and checksums to GitHub Releases. See the [release guide](docs/releasing.md), [Architecture](docs/architecture.md), [Protocol research](docs/protocol-research.md), and the [performance baseline](docs/performance.md).
+The GitHub Actions pipeline builds both distributions. Pushing a semantic version tag such as `v1.1.0` publishes the installer, portable ZIP, and checksums to GitHub Releases. See the [release guide](docs/releasing.md), [Architecture](docs/architecture.md), [Protocol research](docs/protocol-research.md), and the [performance baseline](docs/performance.md).
 
 ## Safety
 
