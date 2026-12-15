@@ -1,16 +1,19 @@
 # OpenQCY Desktop
 
-[![build](https://github.com/GiorgioRafael/OpenQCY-Desktop/actions/workflows/build.yml/badge.svg)](https://github.com/GiorgioRafael/OpenQCY-Desktop/actions/workflows/build.yml)
-[![release](https://img.shields.io/github/v/release/GiorgioRafael/OpenQCY-Desktop?display_name=tag&sort=semver)](https://github.com/GiorgioRafael/OpenQCY-Desktop/releases/latest)
-[![licença](https://img.shields.io/github/license/GiorgioRafael/OpenQCY-Desktop)](LICENSE)
+[![build](https://github.com/rayslan1101/OpenQCY-Desktop/actions/workflows/build.yml/badge.svg)](https://github.com/rayslan1101/OpenQCY-Desktop/actions/workflows/build.yml)
+[![release](https://img.shields.io/github/v/release/rayslan1101/OpenQCY-Desktop?display_name=tag&sort=semver)](https://github.com/rayslan1101/OpenQCY-Desktop/releases/latest)
+[![licença](https://img.shields.io/github/license/rayslan1101/OpenQCY-Desktop)](LICENSE)
+
+
+> Fork de [GiorgioRafael/OpenQCY-Desktop](https://github.com/GiorgioRafael/OpenQCY-Desktop) com suporte adicionado ao **QCY H3S**.
 
 ## Download
 
-[![Baixar para Windows](https://img.shields.io/badge/Baixar-Windows_11_x64-25c98b?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/GiorgioRafael/OpenQCY-Desktop/releases/latest/download/OpenQCY-Desktop-Setup.exe)
+[![Baixar para Windows](https://img.shields.io/badge/Baixar-Windows_11_x64-25c98b?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/rayslan1101/OpenQCY-Desktop/releases/latest/download/OpenQCY-Desktop-Setup.exe)
 
 Baixe e execute `OpenQCY-Desktop-Setup.exe`. O instalador é autocontido, instala somente para o usuário atual e não exige o runtime do .NET nem acesso de administrador.
 
-[ZIP portátil](https://github.com/GiorgioRafael/OpenQCY-Desktop/releases/latest/download/OpenQCY-Desktop-win-x64.zip) · [Todas as versões](https://github.com/GiorgioRafael/OpenQCY-Desktop/releases)
+[ZIP portátil](https://github.com/rayslan1101/OpenQCY-Desktop/releases/latest/download/OpenQCY-Desktop-win-x64.zip) · [Todas as versões](https://github.com/rayslan1101/OpenQCY-Desktop/releases)
 
 > [!NOTE]
 > As compilações comunitárias ainda não são assinadas. O Windows pode exibir "Editor desconhecido" ou um aviso do Microsoft Defender SmartScreen. Confira o download com o arquivo `SHA256SUMS.txt` da versão.
