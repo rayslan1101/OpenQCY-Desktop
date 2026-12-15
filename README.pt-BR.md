@@ -9,7 +9,7 @@
 
 ## Download
 
-[![Baixar para Windows](https://img.shields.io/badge/Baixar-Windows_11_x64-25c98b?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/rayslan1101/OpenQCY-Desktop/releases/latest/download/OpenQCY-Desktop-Setup.exe)
+[![Baixar para Windows](https://img.shields.io/badge/Baixar-Windows_10_%7C_11_x64-25c98b?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/rayslan1101/OpenQCY-Desktop/releases/latest/download/OpenQCY-Desktop-Setup.exe)
 
 Baixe e execute `OpenQCY-Desktop-Setup.exe`. O instalador é autocontido, instala somente para o usuário atual e não exige o runtime do .NET nem acesso de administrador.
 
@@ -79,7 +79,7 @@ Atualização de firmware, conta, telemetria, anúncios e loja estão explicitam
 - WinUI 3 / Windows App SDK
 - APIs Bluetooth GATT do Windows
 - MVVM com CommunityToolkit.Mvvm
-- Instalador e distribuição portátil autocontidos para Windows 11
+- Instalador e distribuição portátil autocontidos para Windows 10 (versão 1809 ou mais nova) e Windows 11
 
 A identidade visual se chama **OpenQCY Glass**: uma interpretação nativa do Windows da clareza, profundidade, cantos amplos e expansão contextual das interfaces modernas da Apple. Ela usa controles WinUI nativos e recursos originais do projeto; não distribui fontes, ícones ou imagens da Apple.
 
@@ -87,7 +87,7 @@ A identidade visual se chama **OpenQCY Glass**: uma interpretação nativa do Wi
 
 Pré-requisitos:
 
-- Windows 11
+- Windows 10 versão 1809 (build 17763) ou mais nova, ou Windows 11
 - SDK do .NET 10
 - Inno Setup 6.7 ou posterior (somente para criar o instalador localmente)
 

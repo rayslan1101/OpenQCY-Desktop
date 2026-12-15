@@ -35,6 +35,7 @@ Capabilities are inferred from characteristics and successful typed responses, n
 
 ## Supported runtime
 
-- Windows 11 build 22000 or newer
+- Windows 10 version 1809 (build 17763) or newer, including Windows 11
+- Extended BLE advertisements are enabled on build 19041+; Efficiency Mode is used only on Windows 11
 - x64 validated; ARM64 project support remains unverified on hardware
 - self-contained, unpackaged WinUI 3 release

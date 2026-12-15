@@ -9,7 +9,7 @@
 
 ## Download
 
-[![Download for Windows](https://img.shields.io/badge/Download-Windows_11_x64-25c98b?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/rayslan1101/OpenQCY-Desktop/releases/latest/download/OpenQCY-Desktop-Setup.exe)
+[![Download for Windows](https://img.shields.io/badge/Download-Windows_10_%7C_11_x64-25c98b?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/rayslan1101/OpenQCY-Desktop/releases/latest/download/OpenQCY-Desktop-Setup.exe)
 
 Download and run `OpenQCY-Desktop-Setup.exe`. The installer is self-contained, installs only for the current user, and does not require the .NET runtime or administrator access.
 
@@ -81,7 +81,7 @@ Firmware flashing, account features, telemetry, ads, and store pages are explici
 - WinUI 3 / Windows App SDK
 - Windows Bluetooth GATT APIs
 - MVVM with CommunityToolkit.Mvvm
-- Self-contained Windows 11 installer and portable distribution
+- Self-contained installer and portable distribution for Windows 10 (version 1809 or newer) and Windows 11
 
 The UI design language is called **OpenQCY Glass**: a Windows-native interpretation of the clarity, depth, large radii, and contextual expansion found in modern Apple interfaces. It uses native WinUI controls and original project assets; it does not ship Apple fonts, icons, or artwork.
 
@@ -89,7 +89,7 @@ The UI design language is called **OpenQCY Glass**: a Windows-native interpretat
 
 Prerequisites:
 
-- Windows 11
+- Windows 10 version 1809 (build 17763) or newer, or Windows 11
 - .NET 10 SDK
 - Inno Setup 6.7 or later (only when building the installer locally)
 

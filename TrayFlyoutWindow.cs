@@ -160,7 +160,10 @@ public sealed class TrayFlyoutWindow : Window
         var cornerPreference = 2;
         var immersiveDarkMode = 1;
         var noBorderColor = unchecked((int)0xFFFFFFFE);
-        _ = DwmSetWindowAttribute(_windowHandle, DwmwaUseImmersiveDarkMode, ref immersiveDarkMode, sizeof(int));
+        // Windows 10 before 20H1 uses attribute 19 for dark mode; rounded corners and
+        // border color are Windows 11 only and are simply ignored on Windows 10.
+        var darkModeAttribute = OperatingSystem.IsWindowsVersionAtLeast(10, 0, 18985) ? DwmwaUseImmersiveDarkMode : 19;
+        _ = DwmSetWindowAttribute(_windowHandle, darkModeAttribute, ref immersiveDarkMode, sizeof(int));
         _ = DwmSetWindowAttribute(_windowHandle, DwmwaWindowCornerPreference, ref cornerPreference, sizeof(int));
         _ = DwmSetWindowAttribute(_windowHandle, DwmwaBorderColor, ref noBorderColor, sizeof(int));
     }

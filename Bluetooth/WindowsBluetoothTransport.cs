@@ -125,8 +125,14 @@ public sealed class WindowsBluetoothTransport : IBluetoothTransport
         var watcher = new BluetoothLEAdvertisementWatcher
         {
             ScanningMode = BluetoothLEScanningMode.Active,
-            AllowExtendedAdvertisements = true,
         };
+
+        // Extended advertisements need Windows 10 2004 (build 19041). Older Windows 10
+        // builds still receive the legacy advertisements QCY devices send.
+        if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 19041))
+        {
+            watcher.AllowExtendedAdvertisements = true;
+        }
 
         void OnReceived(BluetoothLEAdvertisementWatcher _, BluetoothLEAdvertisementReceivedEventArgs eventArgs)
         {

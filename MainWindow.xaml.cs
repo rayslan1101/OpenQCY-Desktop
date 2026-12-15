@@ -39,17 +39,20 @@ public sealed partial class MainWindow : Window
 #endif
     }
 
+    // Efficiency Mode (EcoQoS) exists only on Windows 11; Windows 10 hides normally.
+    private static bool SupportsEfficiencyMode => OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000);
+
     public void ShowFromTray()
     {
         AppWindow.IsShownInSwitchers = true;
-        WindowExtensions.Show(this, disableEfficiencyMode: true);
+        WindowExtensions.Show(this, disableEfficiencyMode: SupportsEfficiencyMode);
         Activate();
     }
 
     public void StartHidden()
     {
         AppWindow.IsShownInSwitchers = false;
-        WindowExtensions.Hide(this, enableEfficiencyMode: true);
+        WindowExtensions.Hide(this, enableEfficiencyMode: SupportsEfficiencyMode);
     }
 
     public void DisposeTrayIcon()
@@ -71,7 +74,7 @@ public sealed partial class MainWindow : Window
         }
 
         args.Cancel = true;
-        WindowExtensions.Hide(this, enableEfficiencyMode: true);
+        WindowExtensions.Hide(this, enableEfficiencyMode: SupportsEfficiencyMode);
     }
 
     private void CenterOnCurrentDisplay()
