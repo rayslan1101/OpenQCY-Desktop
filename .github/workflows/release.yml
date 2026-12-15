@@ -88,6 +88,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          $files = @(
+            'artifacts/installer/OpenQCY-Desktop-Setup.exe',
+            'artifacts/OpenQCY-Desktop-win-x64.zip',
+            'artifacts/SHA256SUMS.txt'
+          )
+          # A release created from the GitHub website already exists: attach the files to it.
+          gh release view "${{ github.ref_name }}" *> $null
+          if ($LASTEXITCODE -eq 0) {
+            & gh release upload "${{ github.ref_name }}" @files --clobber
+            exit $LASTEXITCODE
+          }
+
           $arguments = @(
             'release',
             'create',
