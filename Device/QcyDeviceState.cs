@@ -19,6 +19,7 @@ public sealed record QcyBatteryState(
 
 public sealed record QcyDeviceState
 {
+    public QcyDeviceModel Model { get; init; } = QcyDeviceModels.MeloBudsN70;
     public bool IsConnected { get; init; }
     public string DeviceName { get; init; } = "QCY device";
     public QcyBatteryState Battery { get; init; } = new(null, null, null);
@@ -39,4 +40,13 @@ public sealed record QcyDeviceState
     public IReadOnlyDictionary<byte, byte> KeyFunctions { get; init; } = new Dictionary<byte, byte>();
     public byte? EqualizerPreset { get; init; }
     public IReadOnlyList<double> EqualizerGains { get; init; } = [];
+
+    /// <summary>The device confirmed it can read or write its equalizer on this connection.</summary>
+    public bool EqualizerChannelConfirmed { get; init; }
+
+    /// <summary>The device answered a key-mapping read on this connection.</summary>
+    public bool KeyFunctionsConfirmed { get; init; }
+
+    /// <summary>Settings the device actually answered, so the UI can hide the others.</summary>
+    public IReadOnlySet<byte> ConfirmedOpcodes { get; init; } = new HashSet<byte>();
 }

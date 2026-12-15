@@ -24,7 +24,8 @@ public sealed class ProfileStoreMigrationTests
 
         var migrated = ProfileStore.Migrate(profile);
 
-        Assert.AreEqual(4, migrated.ProfileVersion);
+        Assert.AreEqual(5, migrated.ProfileVersion);
+        Assert.AreEqual("n70", migrated.LastModelId);
         Assert.AreEqual("Noise cancellation", migrated.SelectedNoiseMode);
         Assert.AreEqual("Noisy environment", migrated.SelectedNoiseCancellationMode);
         Assert.AreEqual("Custom", migrated.SelectedEqualizerPreset);

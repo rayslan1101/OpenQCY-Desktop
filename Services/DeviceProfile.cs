@@ -2,7 +2,7 @@ namespace OpenQCY_Desktop.Services;
 
 public sealed class DeviceProfile
 {
-    public int ProfileVersion { get; set; } = 4;
+    public int ProfileVersion { get; set; } = 5;
     public ulong? KnownBluetoothAddress { get; set; }
     public ulong? KnownControlAddress { get; set; }
     public ulong? KnownOtherAddress { get; set; }
@@ -23,4 +23,10 @@ public sealed class DeviceProfile
     public string LeftLongPress { get; set; } = "Noise control";
     public string RightLongPress { get; set; } = "Voice assistant";
     public string DisconnectTimeout { get; set; } = "Never";
+
+    /// <summary>Model ID of the last connected product ("n70" or "h3s").</summary>
+    public string LastModelId { get; set; } = "n70";
+
+    /// <summary>Gesture choices for models other than the N70, keyed "model:keyId" (for example "h3s:03").</summary>
+    public Dictionary<string, string> Gestures { get; set; } = [];
 }

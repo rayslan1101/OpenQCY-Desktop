@@ -26,30 +26,29 @@ public sealed record QcyNoiseControlState(
 {
     public static QcyNoiseControlState Create(
         QcyNoiseMode mode,
-        QcyNoiseCancellationMode cancellationMode = QcyNoiseCancellationMode.Adaptive) =>
-        mode switch
+        QcyNoiseCancellationMode cancellationMode = QcyNoiseCancellationMode.Adaptive,
+        QcyDeviceModel? model = null)
+    {
+        model ??= QcyDeviceModels.MeloBudsN70;
+        return mode switch
         {
-            QcyNoiseMode.NoiseCancellation => cancellationMode switch
-            {
-                QcyNoiseCancellationMode.Adaptive => new(mode, cancellationMode, 0x05, 0x00),
-                QcyNoiseCancellationMode.Indoor => new(mode, cancellationMode, 0x01, 0x02),
-                QcyNoiseCancellationMode.Commuting => new(mode, cancellationMode, 0x02, 0x02),
-                QcyNoiseCancellationMode.Noisy => new(mode, cancellationMode, 0x03, 0x02),
-                QcyNoiseCancellationMode.AntiWind => new(mode, cancellationMode, 0x04, 0x00),
-                _ => throw new ArgumentOutOfRangeException(nameof(cancellationMode)),
-            },
-            QcyNoiseMode.Transparency => new(mode, null, 0x01, 0x04),
+            QcyNoiseMode.NoiseCancellation => model.AncScenes.TryGetValue(cancellationMode, out var scene)
+                ? new(mode, cancellationMode, scene.SubScene, scene.NoiseValue)
+                : throw new ArgumentOutOfRangeException(nameof(cancellationMode)),
+            QcyNoiseMode.Transparency => new(mode, null, model.TransparencyScene.SubScene, model.TransparencyScene.NoiseValue),
             QcyNoiseMode.Normal => new(mode, null, 0x00, 0x00),
             _ => throw new ArgumentOutOfRangeException(nameof(mode)),
         };
+    }
 
-    public static QcyNoiseControlState? Parse(ReadOnlySpan<byte> parameters)
+    public static QcyNoiseControlState? Parse(ReadOnlySpan<byte> parameters, QcyDeviceModel? model = null)
     {
         if (parameters.Length < 3)
         {
             return null;
         }
 
+        model ??= QcyDeviceModels.MeloBudsN70;
         var mode = parameters[0];
         var subScene = parameters[1];
         var noiseValue = parameters[2];
@@ -57,15 +56,10 @@ public sealed record QcyNoiseControlState(
         {
             0x01 => new QcyNoiseControlState(
                 QcyNoiseMode.NoiseCancellation,
-                subScene switch
-                {
-                    0x01 => QcyNoiseCancellationMode.Indoor,
-                    0x02 => QcyNoiseCancellationMode.Commuting,
-                    0x03 => QcyNoiseCancellationMode.Noisy,
-                    0x04 => QcyNoiseCancellationMode.AntiWind,
-                    0x05 => QcyNoiseCancellationMode.Adaptive,
-                    _ => null,
-                },
+                model.AncScenes
+                    .Where(pair => pair.Value.SubScene == subScene)
+                    .Select(pair => (QcyNoiseCancellationMode?)pair.Key)
+                    .FirstOrDefault(),
                 subScene,
                 noiseValue),
             0x02 when subScene == 0x00 => new QcyNoiseControlState(
@@ -170,8 +164,9 @@ public static class QcyCommands
 
     public static byte[] SetNoiseMode(
         QcyNoiseMode mode,
-        QcyNoiseCancellationMode cancellationMode = QcyNoiseCancellationMode.Adaptive) =>
-        QcyPacket.Pack(0x17, QcyNoiseControlState.Create(mode, cancellationMode).ToParameters());
+        QcyNoiseCancellationMode cancellationMode = QcyNoiseCancellationMode.Adaptive,
+        QcyDeviceModel? model = null) =>
+        QcyPacket.Pack(0x17, QcyNoiseControlState.Create(mode, cancellationMode, model).ToParameters());
 
     public static byte[] SetGameMode(bool enabled) => Toggle(0x09, enabled);
     public static byte[] SetSleepMode(bool enabled) => Toggle(0x10, enabled);
@@ -225,7 +220,7 @@ public static class QcyCommands
         int[] frequencies = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
         if (gains.Count != frequencies.Length)
         {
-            throw new ArgumentException("The N70 equalizer requires exactly 10 bands.", nameof(gains));
+            throw new ArgumentException("The equalizer requires exactly 10 bands.", nameof(gains));
         }
 
         var parameters = new byte[3 + frequencies.Length * 7];

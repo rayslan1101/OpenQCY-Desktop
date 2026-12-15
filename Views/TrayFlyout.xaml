@@ -51,9 +51,9 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <Border Padding="10,8" Background="#0FFFFFFF" CornerRadius="14"><StackPanel Spacing="2"><TextBlock Style="{StaticResource CaptionStyle}" Text="Left" /><TextBlock FontSize="16" FontWeight="SemiBold" Text="{x:Bind ViewModel.LeftBatteryDisplay, Mode=OneWay}" /></StackPanel></Border>
-                <Border Grid.Column="1" Padding="10,8" Background="#0FFFFFFF" CornerRadius="14"><StackPanel Spacing="2"><TextBlock Style="{StaticResource CaptionStyle}" Text="Right" /><TextBlock FontSize="16" FontWeight="SemiBold" Text="{x:Bind ViewModel.RightBatteryDisplay, Mode=OneWay}" /></StackPanel></Border>
-                <Border Grid.Column="2" Padding="10,8" Background="#0FFFFFFF" CornerRadius="14"><StackPanel Spacing="2"><TextBlock Style="{StaticResource CaptionStyle}" Text="Case" /><TextBlock FontSize="16" FontWeight="SemiBold" Text="{x:Bind ViewModel.CaseBatteryDisplay, Mode=OneWay}" /></StackPanel></Border>
+                <Border Padding="10,8" Background="#0FFFFFFF" CornerRadius="14"><StackPanel Spacing="2"><TextBlock Style="{StaticResource CaptionStyle}" Text="{x:Bind ViewModel.LeftBatteryLabel, Mode=OneWay}" /><TextBlock FontSize="16" FontWeight="SemiBold" Text="{x:Bind ViewModel.LeftBatteryDisplay, Mode=OneWay}" /></StackPanel></Border>
+                <Border Grid.Column="1" Padding="10,8" Background="#0FFFFFFF" CornerRadius="14"><StackPanel Spacing="2"><TextBlock Style="{StaticResource CaptionStyle}" Text="{x:Bind ViewModel.RightBatteryLabel, Mode=OneWay}" /><TextBlock FontSize="16" FontWeight="SemiBold" Text="{x:Bind ViewModel.RightBatteryDisplay, Mode=OneWay}" /></StackPanel></Border>
+                <Border Grid.Column="2" Padding="10,8" Background="#0FFFFFFF" CornerRadius="14" Visibility="{x:Bind ViewModel.HasCase, Mode=OneWay}"><StackPanel Spacing="2"><TextBlock Style="{StaticResource CaptionStyle}" Text="Case" /><TextBlock FontSize="16" FontWeight="SemiBold" Text="{x:Bind ViewModel.CaseBatteryDisplay, Mode=OneWay}" /></StackPanel></Border>
             </Grid>
 
             <Border Padding="15" Background="#0FFFFFFF" CornerRadius="18">
@@ -89,7 +89,7 @@
                 <Border Padding="10" Background="#0FFFFFFF" CornerRadius="16">
                     <StackPanel Spacing="4">
                         <Grid>
-                            <Border Width="28" Height="28" HorizontalAlignment="Left" Background="#1C55A8FF" CornerRadius="9">
+                            <Border Width="28" Height="28" HorizontalAlignment="Left" Background="#1C55A8FF" CornerRadius="9" Visibility="{x:Bind ViewModel.ModelSupportsWearDetection, Mode=OneWay}">
                                 <FontIcon Glyph="&#xE8D7;" FontSize="14" Foreground="{StaticResource OpenQCYBlueBrush}" />
                             </Border>
                             <ToggleSwitch
@@ -103,7 +103,7 @@
                         <TextBlock FontSize="13" FontWeight="SemiBold" Text="Wear detection" />
                     </StackPanel>
                 </Border>
-                <Border Grid.Column="1" Padding="10" Background="#0FFFFFFF" CornerRadius="16">
+                <Border Grid.Column="1" Padding="10" Background="#0FFFFFFF" CornerRadius="16" Visibility="{x:Bind ViewModel.ModelSupportsGameMode, Mode=OneWay}">
                     <StackPanel Spacing="4">
                         <Grid>
                             <Border Width="28" Height="28" HorizontalAlignment="Left" Background="#1CFFB35C" CornerRadius="9">
@@ -120,6 +120,40 @@
                         <TextBlock FontSize="13" FontWeight="SemiBold" Text="Game mode" />
                     </StackPanel>
                 </Border>
+                            <Border Padding="10" Background="#0FFFFFFF" CornerRadius="16" Visibility="{x:Bind ViewModel.ShowLdacOverviewCard, Mode=OneWay}">
+                                <StackPanel Spacing="4">
+                                    <Grid>
+                                        <Border Width="28" Height="28" HorizontalAlignment="Left" Background="#1C55A8FF" CornerRadius="9">
+                                            <FontIcon Glyph="&#xE8D6;" FontSize="14" Foreground="{StaticResource OpenQCYBlueBrush}" />
+                                        </Border>
+                                        <ToggleSwitch
+                                            MinWidth="0"
+                                            HorizontalAlignment="Right"
+                                            AutomationProperties.Name="LDAC"
+                                            OffContent=""
+                                            OnContent=""
+                                            IsOn="{x:Bind ViewModel.LdacEnabled, Mode=TwoWay}" />
+                                    </Grid>
+                                    <TextBlock FontSize="13" FontWeight="SemiBold" Text="LDAC" />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="1" Padding="10" Background="#0FFFFFFF" CornerRadius="16" Visibility="{x:Bind ViewModel.ShowMultipointTrayCard, Mode=OneWay}">
+                                <StackPanel Spacing="4">
+                                    <Grid>
+                                        <Border Width="28" Height="28" HorizontalAlignment="Left" Background="#1C66D6A3" CornerRadius="9">
+                                            <FontIcon Glyph="&#xE9D9;" FontSize="14" Foreground="{StaticResource OpenQCYAccentBrush}" />
+                                        </Border>
+                                        <ToggleSwitch
+                                            MinWidth="0"
+                                            HorizontalAlignment="Right"
+                                            AutomationProperties.Name="Multipoint"
+                                            OffContent=""
+                                            OnContent=""
+                                            IsOn="{x:Bind ViewModel.MultipointEnabled, Mode=TwoWay}" />
+                                    </Grid>
+                                    <TextBlock FontSize="13" FontWeight="SemiBold" Text="Multipoint" />
+                                </StackPanel>
+                            </Border>
             </Grid>
 
             <StackPanel Spacing="4">

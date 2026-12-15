@@ -9,33 +9,6 @@ namespace OpenQCY_Desktop.ViewModels;
 
 public partial class MainPageViewModel : ObservableObject
 {
-    private static readonly IReadOnlyDictionary<string, byte> EqualizerPresetIds =
-        new Dictionary<string, byte>(StringComparer.Ordinal)
-        {
-            ["Spatial audio"] = 0,
-            ["Default"] = 1,
-            ["Soft stage"] = 2,
-            ["Pop"] = 3,
-            ["Bass boost"] = 4,
-            ["Rock"] = 5,
-            ["Soft"] = 6,
-            ["Classical"] = 7,
-        };
-
-    private static readonly IReadOnlyDictionary<string, byte> TouchActionIds =
-        new Dictionary<string, byte>(StringComparer.Ordinal)
-        {
-            ["No action"] = 0,
-            ["Play / pause"] = 1,
-            ["Previous track"] = 2,
-            ["Next track"] = 3,
-            ["Voice assistant"] = 4,
-            ["Volume up"] = 5,
-            ["Volume down"] = 6,
-            ["Game mode"] = 7,
-            ["Noise control"] = 8,
-        };
-
     private static readonly IReadOnlyDictionary<string, QcyNoiseCancellationMode> NoiseCancellationModeIds =
         new Dictionary<string, QcyNoiseCancellationMode>(StringComparer.Ordinal)
         {
@@ -43,9 +16,11 @@ public partial class MainPageViewModel : ObservableObject
             ["Indoor"] = QcyNoiseCancellationMode.Indoor,
             ["Commuting"] = QcyNoiseCancellationMode.Commuting,
             ["Noisy environment"] = QcyNoiseCancellationMode.Noisy,
-            ["Anti-wind"] = QcyNoiseCancellationMode.AntiWind,
+            ["Anti-wind$"] = QcyNoiseCancellationMode.AntiWind,
         };
 
+    private QcyDeviceModel _model = QcyDeviceModels.MeloBudsN70;
+    private readonly Dictionary<string, string> _gestureChoices = new(StringComparer.Ordinal);
     private readonly ProfileStore _profileStore = new();
     private readonly WindowsStartupService _windowsStartupService = new();
     private readonly IBluetoothTransport _bluetoothTransport = new WindowsBluetoothTransport();
@@ -72,10 +47,97 @@ public partial class MainPageViewModel : ObservableObject
         LoadStartupSetting();
     }
 
-    public IReadOnlyList<string> NoiseModes { get; } = ["Noise cancellation", "Transparency", "Normal"];
+    public IReadOnlyList<string> NoiseModes { get; } = ["Noise cancellation", "Transparency", "Normal$"];
     public IReadOnlyList<string> NoiseCancellationModes { get; } = [.. NoiseCancellationModeIds.Keys];
-    public IReadOnlyList<string> EqualizerPresets { get; } = [.. EqualizerPresetIds.Keys, "Custom"];
-    public IReadOnlyList<string> TouchActions { get; } = [.. TouchActionIds.Keys];
+    [ObservableProperty]
+    public partial IList<string> EqualizerPresets { get; set; } =
+        [.. QcyDeviceModels.MeloBudsN70.EqualizerPresets, "Custom"];
+
+    [ObservableProperty]
+    public partial IList<string> TouchActions { get; set; } = [.. QcyDeviceModels.MeloBudsN70.TouchActions];
+
+    [ObservableProperty]
+    public partial IList<string> EqualizerFrequencyLabels { get; set; } =
+        [.. QcyDeviceModels.MeloBudsN70.EqualizerFrequencyLabels];
+
+    [ObservableProperty]
+    public partial string ModelShortName { get; set; } = QcyDeviceModels.MeloBudsN70.ShortName;
+
+    [ObservableProperty]
+    public partial string ModelTagline { get; set; } = "Your QCY MeloBuds N70, now controlled from your PC.";
+
+    [ObservableProperty]
+    public partial bool HasCase { get; set; } = true;
+
+    [ObservableProperty]
+    public partial string LeftBatteryLabel { get; set; } = "Left";
+
+    [ObservableProperty]
+    public partial string RightBatteryLabel { get; set; } = "Right";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowLdacOverviewCard))]
+    public partial bool ModelSupportsWearDetection { get; set; } = true;
+
+    /// <summary>Headphones without wear detection show LDAC in its place on the overview.</summary>
+    public bool ShowLdacOverviewCard => !ModelSupportsWearDetection && ModelSupportsLdac;
+
+    /// <summary>Products without game mode show multipoint in the tray instead.</summary>
+    public bool ShowMultipointTrayCard => !ModelSupportsGameMode && ModelSupportsMultipoint;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowMultipointTrayCard))]
+    public partial bool ModelSupportsGameMode { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool ModelSupportsSleepMode { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool ModelSupportsWindDetection { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool ModelSupportsPromptVolume { get; set; } = true;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowLdacOverviewCard))]
+    public partial bool ModelSupportsLdac { get; set; } = true;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowMultipointTrayCard))]
+    public partial bool ModelSupportsMultipoint { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool ModelSupportsAutoPowerOff { get; set; } = true;
+
+    [ObservableProperty]
+    public partial string GestureLabel1 { get; set; } = "Double tap · left";
+
+    [ObservableProperty]
+    public partial string GestureLabel2 { get; set; } = "Double tap · right";
+
+    [ObservableProperty]
+    public partial string GestureLabel3 { get; set; } = "Press and hold · left";
+
+    [ObservableProperty]
+    public partial string GestureLabel4 { get; set; } = "Press and hold · right";
+
+    [ObservableProperty]
+    public partial string GestureLabel5 { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string GestureLabel6 { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial bool Gesture5Visible { get; set; }
+
+    [ObservableProperty]
+    public partial bool Gesture6Visible { get; set; }
+
+    [ObservableProperty]
+    public partial string Gesture5 { get; set; } = "No action";
+
+    [ObservableProperty]
+    public partial string Gesture6 { get; set; } = "No action";
     public IReadOnlyList<string> DisconnectTimeouts { get; } = ["Never", "5 minutes", "15 minutes", "30 minutes", "1 hour"];
 
     [ObservableProperty]
@@ -191,7 +253,7 @@ public partial class MainPageViewModel : ObservableObject
     public partial string CaseBatteryDisplay { get; set; } = "—";
 
     [ObservableProperty]
-    public partial string BatteryStatus { get; set; } = "Looking for a recent N70 battery reading";
+    public partial string BatteryStatus { get; set; } = "Looking for a recent battery reading";
 
     [ObservableProperty]
     public partial double LeftBattery { get; set; }
@@ -267,11 +329,12 @@ public partial class MainPageViewModel : ObservableObject
                     : "Last overall estimate stored by Windows";
             }
 
-            DiscoveryStatus = "Looking for the N70 already known to Windows…";
+            DiscoveryStatus = $"Looking for the {ModelShortName} already known to Windows…";
             ConnectionStatus = "Looking for the saved control channel";
 
             var knownDevices = (await _bluetoothTransport.FindPairedQcyDevicesAsync())
-                .Where(device => QcyUuids.IsN70(device.VendorId))
+                .Where(device => QcyUuids.IsSupported(device.VendorId))
+                .OrderByDescending(device => device.VendorId == _model.VendorIds[0])
                 .ToList();
             var rememberedDevice = CreateRememberedDevice(desiredProfile);
             if (rememberedDevice is not null)
@@ -282,17 +345,17 @@ public partial class MainPageViewModel : ObservableObject
             var target = await ConnectFirstAvailableAsync(knownDevices);
             if (target is null)
             {
-                DiscoveryStatus = "The N70 was not cached; scanning for BLE advertisements…";
+                DiscoveryStatus = $"The {ModelShortName} was not cached; scanning for BLE advertisements…";
                 ConnectionStatus = "Looking for the control channel advertisement";
                 var advertisedDevices = await _bluetoothTransport.ScanForQcyDevicesAsync(TimeSpan.FromSeconds(8));
-                var advertisedN70 = advertisedDevices
-                    .Where(device => QcyUuids.IsN70(device.VendorId))
+                var advertisedSupported = advertisedDevices
+                    .Where(device => QcyUuids.IsSupported(device.VendorId))
                     .ToArray();
-                target = await ConnectFirstAvailableAsync(advertisedN70);
+                target = await ConnectFirstAvailableAsync(advertisedSupported);
                 if (target is null)
                 {
                     throw new InvalidOperationException(
-                        "The N70 was not found in the Windows cache and did not advertise its control channel. Open the case or remove an earbud and try again.");
+                        "No supported QCY device (MeloBuds N70 or H3S) was found in the Windows cache or advertising its control channel. Turn the headphones on, open the earbuds' case or remove an earbud and try again.");
                 }
             }
 
@@ -305,14 +368,14 @@ public partial class MainPageViewModel : ObservableObject
                 RightBattery = target.RightBattery;
                 CaseBattery = target.CaseBattery;
                 UpdateBatteryDisplays();
-                BatteryStatus = "Battery detected from the N70 advertisement";
+                BatteryStatus = $"Battery detected from the {ModelShortName} advertisement";
             }
 
             ApplyDeviceState(_deviceClient!.State);
 
             if (desiredProfile.AutoApplyEnabled)
             {
-                SaveStatus = "Reapplying the saved profile to the N70…";
+                SaveStatus = $"Reapplying the saved profile to the {ModelShortName}…";
                 await ApplyProfileToDeviceAsync(desiredProfile);
             }
 
@@ -321,8 +384,8 @@ public partial class MainPageViewModel : ObservableObject
             BatteryStatus = "Updates automatically while the control channel is connected";
             Save();
             SaveStatus = desiredProfile.AutoApplyEnabled
-                ? "Profile confirmed by the N70"
-                : "Current N70 state loaded";
+                ? $"Profile confirmed by the {ModelShortName}"
+                : $"Current {ModelShortName} state loaded";
         }
         catch (Exception exception)
         {
@@ -333,7 +396,7 @@ public partial class MainPageViewModel : ObservableObject
             BatteryStatus = windowsBattery is not null
                 ? "Overall Windows estimate; open the case to read each earbud and the case"
                 : HasBatteryReading
-                ? "Showing the last reading received from the N70"
+                ? $"Showing the last reading received from the {ModelShortName}"
                 : "No reading — open the case or remove an earbud to advertise the battery";
         }
         finally
@@ -354,13 +417,13 @@ public partial class MainPageViewModel : ObservableObject
         Save();
         if (_deviceClient is null || !_deviceClient.State.IsConnected)
         {
-            SaveStatus = "Profile saved — connect the N70 to apply it";
+            SaveStatus = $"Profile saved — connect the {ModelShortName} to apply it";
             return;
         }
 
         await RunDeviceActionAsync(
             client => ApplyProfileToDeviceAsync(CreateProfile()),
-            "Profile applied and confirmed by the N70");
+            $"Profile applied and confirmed by the {ModelShortName}");
     }
 
     [RelayCommand]
@@ -368,7 +431,7 @@ public partial class MainPageViewModel : ObservableObject
     {
         if (_deviceClient is null || !_deviceClient.State.IsConnected)
         {
-            SaveStatus = "Equalizer saved — connect the N70 to apply it";
+            SaveStatus = $"Equalizer saved — connect the {ModelShortName} to apply it";
             return;
         }
 
@@ -382,7 +445,7 @@ public partial class MainPageViewModel : ObservableObject
 
             await RunDeviceActionAsync(
                 client => client.SetCustomEqualizerAsync(GetEqualizerBands()),
-                "Custom equalizer confirmed by the N70");
+                $"Custom equalizer confirmed by the {ModelShortName}");
             return;
         }
 
@@ -393,8 +456,8 @@ public partial class MainPageViewModel : ObservableObject
         }
 
         await RunDeviceActionAsync(
-            client => client.SetEqualizerPresetAsync(EqualizerPresetIds[SelectedEqualizerPreset]),
-            "Preset confirmed by the N70");
+            client => client.SetEqualizerPresetAsync(PresetIndex(SelectedEqualizerPreset)!.Value),
+            $"Preset confirmed by the {ModelShortName}");
     }
 
     [RelayCommand]
@@ -468,36 +531,36 @@ public partial class MainPageViewModel : ObservableObject
     partial void OnSelectedEqualizerPresetChanged(string value)
     {
         Save();
-        if (value != "Custom" && EqualizerPresetsSupported &&
-            EqualizerPresetIds.TryGetValue(value, out var preset))
+        if (value is not null && value != "Custom" && EqualizerPresetsSupported &&
+            !_isSynchronizingDevice && PresetIndex(value) is { } preset)
         {
-            RunWhenConnected(client => client.SetEqualizerPresetAsync(preset), "Equalizer confirmed by the N70");
+            RunWhenConnected(client => client.SetEqualizerPresetAsync(preset), $"Equalizer confirmed by the {ModelShortName}");
         }
     }
 
     partial void OnWearDetectionChanged(bool value) => PersistAndRun(
         client => client.SetWearDetectionAsync(value),
-        value ? "Wear detection enabled on the N70" : "Wear detection disabled on the N70");
+        value ? $"Wear detection enabled on the {ModelShortName}" : $"Wear detection disabled on the {ModelShortName}");
 
     partial void OnLdacEnabledChanged(bool value) => PersistAndRun(
         client => client.SetLdacAsync(value),
-        "LDAC sent to the N70; the earbuds may restart the connection");
+        $"LDAC sent to the {ModelShortName}; it may restart the connection");
 
     partial void OnMultipointEnabledChanged(bool value) => PersistAndRun(
         client => client.SetMultipointAsync(value),
-        "Multipoint sent to the N70; the earbuds may restart the connection");
+        $"Multipoint sent to the {ModelShortName}; it may restart the connection");
 
     partial void OnGameModeEnabledChanged(bool value) => PersistAndRun(
         client => client.SetGameModeAsync(value),
-        "Game mode confirmed by the N70");
+        $"Game mode confirmed by the {ModelShortName}");
 
     partial void OnWindReductionEnabledChanged(bool value) => PersistAndRun(
         client => client.SetWindDetectionAsync(value),
-        "Wind detection confirmed by the N70");
+        $"Wind detection confirmed by the {ModelShortName}");
 
     partial void OnSleepModeEnabledChanged(bool value) => PersistAndRun(
         client => client.SetSleepModeAsync(value),
-        "Sleep mode confirmed by the N70");
+        $"Sleep mode confirmed by the {ModelShortName}");
 
     partial void OnAutoApplyEnabledChanged(bool value) => Save();
 
@@ -561,17 +624,19 @@ public partial class MainPageViewModel : ObservableObject
     partial void OnRightDoubleTapChanged(string value) => PersistTouchFunctions();
     partial void OnLeftLongPressChanged(string value) => PersistTouchFunctions();
     partial void OnRightLongPressChanged(string value) => PersistTouchFunctions();
+    partial void OnGesture5Changed(string value) => PersistTouchFunctions();
+    partial void OnGesture6Changed(string value) => PersistTouchFunctions();
 
     partial void OnDisconnectTimeoutChanged(string value) => PersistAndRun(
         client => client.SetAutoPowerOffAsync(ToAutoPowerOffMinutes(value)),
-        "Automatic power off confirmed by the N70");
+        $"Automatic power off confirmed by the {ModelShortName}");
 
     private async Task ApplyProfileToDeviceAsync(DeviceProfile profile)
     {
-        var client = _deviceClient ?? throw new InvalidOperationException("The N70 is not connected.");
+        var client = _deviceClient ?? throw new InvalidOperationException($"The {ModelShortName} is not connected.");
         var state = client.State;
 
-        if (state.WearDetectionEnabled.HasValue && state.WearDetectionEnabled != profile.WearDetection)
+        if (_model.SupportsWearDetection && state.WearDetectionEnabled.HasValue && state.WearDetectionEnabled != profile.WearDetection)
         {
             await client.SetWearDetectionAsync(profile.WearDetection);
         }
@@ -584,22 +649,22 @@ public partial class MainPageViewModel : ObservableObject
                 noiseControl.CancellationMode ?? QcyNoiseCancellationMode.Adaptive);
         }
 
-        if (state.GameModeEnabled.HasValue && state.GameModeEnabled != profile.GameModeEnabled)
+        if (_model.SupportsGameMode && state.GameModeEnabled.HasValue && state.GameModeEnabled != profile.GameModeEnabled)
         {
             await client.SetGameModeAsync(profile.GameModeEnabled);
         }
 
-        if (state.SleepModeEnabled.HasValue && state.SleepModeEnabled != profile.SleepModeEnabled)
+        if (_model.SupportsSleepMode && state.SleepModeEnabled.HasValue && state.SleepModeEnabled != profile.SleepModeEnabled)
         {
             await client.SetSleepModeAsync(profile.SleepModeEnabled);
         }
 
-        if (state.WindDetectionEnabled.HasValue && state.WindDetectionEnabled != profile.WindReductionEnabled)
+        if (_model.SupportsWindDetection && state.WindDetectionEnabled.HasValue && state.WindDetectionEnabled != profile.WindReductionEnabled)
         {
             await client.SetWindDetectionAsync(profile.WindReductionEnabled);
         }
 
-        if (state.PromptVolume.HasValue)
+        if (_model.SupportsPromptVolume && state.PromptVolume.HasValue)
         {
             var currentPercentage = state.PromptVolume.Value * 100d / state.PromptVolumeMaximum;
             if (Math.Abs(currentPercentage - profile.PromptVolume) >= 1)
@@ -609,7 +674,7 @@ public partial class MainPageViewModel : ObservableObject
         }
 
         var autoPowerOff = ToAutoPowerOffMinutes(profile.DisconnectTimeout);
-        if (state.AutoPowerOffMinutes.HasValue && state.AutoPowerOffMinutes != autoPowerOff)
+        if (_model.SupportsAutoPowerOff && state.AutoPowerOffMinutes.HasValue && state.AutoPowerOffMinutes != autoPowerOff)
         {
             await client.SetAutoPowerOffAsync(autoPowerOff);
         }
@@ -619,7 +684,7 @@ public partial class MainPageViewModel : ObservableObject
             await client.SetCustomEqualizerAsync(profile.EqBands);
         }
         else if (EqualizerPresetsSupported &&
-            EqualizerPresetIds.TryGetValue(profile.SelectedEqualizerPreset, out var preset) &&
+            PresetIndex(profile.SelectedEqualizerPreset) is { } preset &&
             state.EqualizerPreset != preset)
         {
             await client.SetEqualizerPresetAsync(preset);
@@ -631,12 +696,12 @@ public partial class MainPageViewModel : ObservableObject
         }
 
         // These two settings can restart the Bluetooth link, so they are deliberately last.
-        if (state.LdacEnabled.HasValue && state.LdacEnabled != profile.LdacEnabled)
+        if (_model.SupportsLdac && state.LdacEnabled.HasValue && state.LdacEnabled != profile.LdacEnabled)
         {
             await client.SetLdacAsync(profile.LdacEnabled);
         }
 
-        if (client.State.IsConnected && state.MultipointEnabled.HasValue &&
+        if (_model.SupportsMultipoint && client.State.IsConnected && state.MultipointEnabled.HasValue &&
             state.MultipointEnabled != profile.MultipointEnabled)
         {
             await client.SetMultipointAsync(profile.MultipointEnabled);
@@ -657,6 +722,11 @@ public partial class MainPageViewModel : ObservableObject
 
     private void ApplyDeviceState(QcyDeviceState state)
     {
+        if (!ReferenceEquals(state.Model, _model))
+        {
+            ApplyModel(state.Model);
+        }
+
         _isSynchronizingDevice = true;
         try
         {
@@ -715,8 +785,11 @@ public partial class MainPageViewModel : ObservableObject
 
             if (state.EqualizerPreset.HasValue)
             {
-                SelectedEqualizerPreset = EqualizerPresetIds
-                    .FirstOrDefault(pair => pair.Value == state.EqualizerPreset.Value).Key ?? SelectedEqualizerPreset;
+                SelectedEqualizerPreset = _model.IsJieLi && state.EqualizerPreset.Value == JieLiRcsp.CustomEqualizerMode
+                    ? "Custom"
+                    : state.EqualizerPreset.Value < _model.EqualizerPresets.Count
+                        ? _model.EqualizerPresets[state.EqualizerPreset.Value]
+                        : SelectedEqualizerPreset;
             }
 
             if (state.EqualizerGains.Count == 10)
@@ -735,10 +808,16 @@ public partial class MainPageViewModel : ObservableObject
 
             if (state.KeyFunctions.Count > 0)
             {
-                LeftDoubleTap = FromTouchAction(state.KeyFunctions.GetValueOrDefault((byte)0x03));
-                RightDoubleTap = FromTouchAction(state.KeyFunctions.GetValueOrDefault((byte)0x04));
-                LeftLongPress = FromTouchAction(state.KeyFunctions.GetValueOrDefault((byte)0x09));
-                RightLongPress = FromTouchAction(state.KeyFunctions.GetValueOrDefault((byte)0x0A));
+                for (var index = 0; index < _model.GestureSlots.Count; index++)
+                {
+                    var slot = _model.GestureSlots[index];
+                    if (state.KeyFunctions.TryGetValue(slot.KeyId, out var function))
+                    {
+                        var action = FromTouchAction(function);
+                        SetGestureValue(index, action);
+                        _gestureChoices[GestureKey(_model, slot.KeyId)] = action;
+                    }
+                }
             }
         }
         finally
@@ -754,6 +833,21 @@ public partial class MainPageViewModel : ObservableObject
 
     private void UpdateCapabilities(QcyDeviceState state)
     {
+        if (_model.IsJieLi)
+        {
+            EqualizerSupported = state.IsConnected;
+            EqualizerPresetsSupported = state.IsConnected;
+            EqualizerCapabilityStatus = !state.IsConnected
+                ? "Availability checked on connection"
+                : state.EqualizerChannelConfirmed
+                    ? "Presets and custom curve available"
+                    : "Presets and custom curve available · waiting for the first equalizer reading";
+            KeyFunctionsSupported = state.IsConnected && state.KeyFunctionsConfirmed;
+            WearDetectionSupported = state.IsConnected &&
+                state.WearDetectionProtocol != QcyWearDetectionProtocol.Unknown;
+            return;
+        }
+
         var characteristics = _connection?.Characteristics ?? [];
         var commandChannelSupported = state.IsConnected &&
             characteristics.Any(info => info.Uuid == QcyUuids.Command && info.CanWrite) &&
@@ -783,10 +877,16 @@ public partial class MainPageViewModel : ObservableObject
 
     private void PersistTouchFunctions()
     {
+        if (_isLoading || _isSynchronizingDevice)
+        {
+            return;
+        }
+
+        CaptureGestureChoices();
         Save();
         RunWhenConnected(
             client => client.SetKeyFunctionsAsync(BuildKeyFunctionMap(CreateProfile(), client.State.KeyFunctions)),
-            "Gestures confirmed by the N70");
+            $"Gestures confirmed by the {ModelShortName}");
     }
 
     private void PersistEqualizerBand()
@@ -850,7 +950,7 @@ public partial class MainPageViewModel : ObservableObject
 
             _pendingNoiseControl = null;
             ApplyDeviceState(client.State);
-            SaveStatus = $"{NoiseControlDisplayName(requested)} confirmed by the N70";
+            SaveStatus = $"{NoiseControlDisplayName(requested)} confirmed by the {ModelShortName}";
         }
         catch (OperationCanceledException) when (version != Volatile.Read(ref _noiseControlRequestVersion))
         {
@@ -864,7 +964,7 @@ public partial class MainPageViewModel : ObservableObject
 
             _pendingNoiseControl = null;
             ApplyDeviceState(client.State);
-            SaveStatus = $"Not confirmed by the N70: {FriendlyError(exception)}";
+            SaveStatus = $"Not confirmed by the {ModelShortName}: {FriendlyError(exception)}";
         }
     }
 
@@ -922,13 +1022,13 @@ public partial class MainPageViewModel : ObservableObject
 
         try
         {
-            SaveStatus = "Sending to the N70…";
+            SaveStatus = $"Sending to the {ModelShortName}…";
             await action(client);
             SaveStatus = successMessage;
         }
         catch (Exception exception)
         {
-            SaveStatus = $"Not confirmed by the N70: {FriendlyError(exception)}";
+            SaveStatus = $"Not confirmed by the {ModelShortName}: {FriendlyError(exception)}";
         }
     }
 
@@ -939,7 +1039,7 @@ public partial class MainPageViewModel : ObservableObject
             await Task.Delay(350, cancellationToken);
             await RunDeviceActionAsync(
                 client => client.SetPromptVolumeAsync(value, cancellationToken),
-                "Prompt volume confirmed by the N70");
+                $"Prompt volume confirmed by the {ModelShortName}");
         }
         catch (OperationCanceledException)
         {
@@ -954,10 +1054,15 @@ public partial class MainPageViewModel : ObservableObject
         {
             try
             {
-                ConnectionStatus = "Connecting to the QCY A001 service";
+                var model = QcyDeviceModels.FromVendorId(candidate.VendorId) ??
+                    QcyDeviceModels.FromName(candidate.Name) ??
+                    _model;
+                ConnectionStatus = model.IsJieLi
+                    ? "Connecting to the QCY A002 (JieLi) service"
+                    : "Connecting to the QCY A001 service";
                 _connection = await _bluetoothTransport.ConnectAsync(candidate);
-                ConnectionStatus = "Reading N70 settings and battery";
-                _deviceClient = await QcyDeviceClient.CreateAsync(_connection);
+                ConnectionStatus = $"Reading {model.ShortName} settings and battery";
+                _deviceClient = await QcyDeviceClient.CreateAsync(_connection, model);
                 _deviceClient.StateChanged += DeviceClient_StateChanged;
                 return candidate;
             }
@@ -987,7 +1092,7 @@ public partial class MainPageViewModel : ObservableObject
                 primaryAddress.Value,
                 profile.KnownControlAddress,
                 profile.KnownOtherAddress,
-                QcyUuids.N70BlackVendorId,
+                _model.VendorIds[0],
                 short.MinValue,
                 0,
                 0,
@@ -1000,6 +1105,12 @@ public partial class MainPageViewModel : ObservableObject
 
     private void RememberDevice(BluetoothDeviceInfo device)
     {
+        var model = QcyDeviceModels.FromVendorId(device.VendorId) ?? QcyDeviceModels.FromName(device.Name);
+        if (model is not null && !ReferenceEquals(model, _model))
+        {
+            ApplyModel(model);
+        }
+
         if (device.BluetoothAddress != 0)
         {
             _knownBluetoothAddress = device.BluetoothAddress;
@@ -1035,7 +1146,7 @@ public partial class MainPageViewModel : ObservableObject
         if (updateStatus)
         {
             ConnectionStatus = "Control disconnected";
-            DiscoveryStatus = "Control connection closed";
+            DiscoveryStatus = "Control connection closed$";
         }
     }
 
@@ -1054,6 +1165,16 @@ public partial class MainPageViewModel : ObservableObject
             _knownBluetoothAddress = profile.KnownBluetoothAddress;
             _knownControlAddress = profile.KnownControlAddress;
             _knownOtherAddress = profile.KnownOtherAddress;
+            foreach (var pair in profile.Gestures)
+            {
+                _gestureChoices[pair.Key] = pair.Value;
+            }
+
+            var n70 = QcyDeviceModels.MeloBudsN70;
+            _gestureChoices[GestureKey(n70, 0x03)] = profile.LeftDoubleTap;
+            _gestureChoices[GestureKey(n70, 0x04)] = profile.RightDoubleTap;
+            _gestureChoices[GestureKey(n70, 0x09)] = profile.LeftLongPress;
+            _gestureChoices[GestureKey(n70, 0x0A)] = profile.RightLongPress;
             SelectedNoiseMode = profile.SelectedNoiseMode;
             SelectedNoiseCancellationMode = profile.SelectedNoiseCancellationMode;
             SelectedEqualizerPreset = profile.SelectedEqualizerPreset;
@@ -1085,6 +1206,12 @@ public partial class MainPageViewModel : ObservableObject
         {
             _isLoading = false;
         }
+
+        var lastModel = QcyDeviceModels.All.FirstOrDefault(model => model.Id == profile.LastModelId);
+        if (lastModel is not null && !ReferenceEquals(lastModel, _model))
+        {
+            ApplyModel(lastModel);
+        }
     }
 
     private void LoadStartupSetting()
@@ -1100,7 +1227,7 @@ public partial class MainPageViewModel : ObservableObject
         catch (Exception exception) when (exception is UnauthorizedAccessException or IOException or InvalidOperationException)
         {
             RunAtStartupEnabled = false;
-            StartupStatus = "Could not read the startup setting.";
+            StartupStatus = "Could not read the startup setting.$";
         }
         finally
         {
@@ -1118,9 +1245,17 @@ public partial class MainPageViewModel : ObservableObject
         _profileStore.Save(CreateProfile());
     }
 
-    private DeviceProfile CreateProfile() => new()
+    private DeviceProfile CreateProfile()
     {
-        ProfileVersion = 4,
+        CaptureGestureChoices();
+        var n70 = QcyDeviceModels.MeloBudsN70;
+        return new()
+    {
+        ProfileVersion = 5,
+        LastModelId = _model.Id,
+        Gestures = _gestureChoices
+            .Where(pair => !pair.Key.StartsWith(n70.Id + ":", StringComparison.Ordinal))
+            .ToDictionary(pair => pair.Key, pair => pair.Value),
         KnownBluetoothAddress = _knownBluetoothAddress,
         KnownControlAddress = _knownControlAddress,
         KnownOtherAddress = _knownOtherAddress,
@@ -1136,12 +1271,13 @@ public partial class MainPageViewModel : ObservableObject
         AutoApplyEnabled = AutoApplyEnabled,
         PromptVolume = PromptVolume,
         EqBands = GetEqualizerBands(),
-        LeftDoubleTap = LeftDoubleTap,
-        RightDoubleTap = RightDoubleTap,
-        LeftLongPress = LeftLongPress,
-        RightLongPress = RightLongPress,
+        LeftDoubleTap = _gestureChoices.GetValueOrDefault(GestureKey(n70, 0x03), "Play / pause"),
+        RightDoubleTap = _gestureChoices.GetValueOrDefault(GestureKey(n70, 0x04), "Next track"),
+        LeftLongPress = _gestureChoices.GetValueOrDefault(GestureKey(n70, 0x09), "Noise control"),
+        RightLongPress = _gestureChoices.GetValueOrDefault(GestureKey(n70, 0x0A), "Voice assistant"),
         DisconnectTimeout = DisconnectTimeout,
     };
+    }
 
     private double[] GetEqualizerBands() =>
         [EqBand1, EqBand2, EqBand3, EqBand4, EqBand5, EqBand6, EqBand7, EqBand8, EqBand9, EqBand10];
@@ -1158,23 +1294,142 @@ public partial class MainPageViewModel : ObservableObject
 
         LeftBatteryDisplay = IsDeviceConnected || LeftBattery > 0 ? $"{LeftBattery:F0}%" : "—";
         RightBatteryDisplay = IsDeviceConnected || RightBattery > 0 ? $"{RightBattery:F0}%" : "—";
-        CaseBatteryDisplay = IsDeviceConnected || CaseBattery > 0 ? $"{CaseBattery:F0}%" : "—";
+        CaseBatteryDisplay = IsDeviceConnected || CaseBattery > 0 ? $"{CaseBattery:F0}%" : "—$";
     }
 
     private bool HasBatteryReading => LeftBattery > 0 || RightBattery > 0 || CaseBattery > 0;
 
-    private static Dictionary<byte, byte> BuildKeyFunctionMap(
+    private Dictionary<byte, byte> BuildKeyFunctionMap(
         DeviceProfile profile,
         IReadOnlyDictionary<byte, byte> current)
     {
-        var mappings = new Dictionary<byte, byte>(current)
+        var mappings = new Dictionary<byte, byte>(current);
+        foreach (var slot in _model.GestureSlots)
         {
-            [0x03] = TouchActionIds[profile.LeftDoubleTap],
-            [0x04] = TouchActionIds[profile.RightDoubleTap],
-            [0x09] = TouchActionIds[profile.LeftLongPress],
-            [0x0A] = TouchActionIds[profile.RightLongPress],
-        };
+            var action = _model.Id == QcyDeviceModels.MeloBudsN70.Id
+                ? slot.KeyId switch
+                {
+                    0x03 => profile.LeftDoubleTap,
+                    0x04 => profile.RightDoubleTap,
+                    0x09 => profile.LeftLongPress,
+                    0x0A => profile.RightLongPress,
+                    _ => slot.DefaultAction,
+                }
+                : profile.Gestures.GetValueOrDefault(GestureKey(_model, slot.KeyId), slot.DefaultAction);
+            if (TouchActionIndex(action) is { } function)
+            {
+                mappings[slot.KeyId] = function;
+            }
+        }
+
         return mappings;
+    }
+
+    private byte? TouchActionIndex(string? action)
+    {
+        var index = action is null ? -1 : _model.TouchActions.ToList().IndexOf(action);
+        return index < 0 ? null : (byte)index;
+    }
+
+    private byte? PresetIndex(string? preset)
+    {
+        var index = preset is null ? -1 : _model.EqualizerPresets.ToList().IndexOf(preset);
+        return index < 0 ? null : (byte)index;
+    }
+
+    private static string GestureKey(QcyDeviceModel model, byte keyId) => $"{model.Id}:{keyId:X2}";
+
+    private string GetGestureValue(int index) => index switch
+    {
+        0 => LeftDoubleTap,
+        1 => RightDoubleTap,
+        2 => LeftLongPress,
+        3 => RightLongPress,
+        4 => Gesture5,
+        5 => Gesture6,
+        _ => "No action",
+    };
+
+    private void SetGestureValue(int index, string value)
+    {
+        switch (index)
+        {
+            case 0: LeftDoubleTap = value; break;
+            case 1: RightDoubleTap = value; break;
+            case 2: LeftLongPress = value; break;
+            case 3: RightLongPress = value; break;
+            case 4: Gesture5 = value; break;
+            case 5: Gesture6 = value; break;
+        }
+    }
+
+    private void ApplyModel(QcyDeviceModel model)
+    {
+        var wasLoading = _isLoading;
+        _isLoading = true;
+        try
+        {
+            CaptureGestureChoices();
+            _model = model;
+            ModelShortName = model.ShortName;
+            ModelTagline = $"Your {model.DisplayName}, now controlled from your PC.";
+            HasCase = model.HasCase;
+            LeftBatteryLabel = model.HasCase ? "Left" : "Left cup";
+            RightBatteryLabel = model.HasCase ? "Right" : "Right cup";
+            ModelSupportsWearDetection = model.SupportsWearDetection;
+            ModelSupportsGameMode = model.SupportsGameMode;
+            ModelSupportsSleepMode = model.SupportsSleepMode;
+            ModelSupportsWindDetection = model.SupportsWindDetection;
+            ModelSupportsPromptVolume = model.SupportsPromptVolume;
+            ModelSupportsLdac = model.SupportsLdac;
+            ModelSupportsMultipoint = model.SupportsMultipoint;
+            ModelSupportsAutoPowerOff = model.SupportsAutoPowerOff;
+            EqualizerFrequencyLabels = [.. model.EqualizerFrequencyLabels];
+
+            var selectedPreset = SelectedEqualizerPreset;
+            EqualizerPresets = [.. model.EqualizerPresets, "Custom"];
+            SelectedEqualizerPreset = EqualizerPresets.Contains(selectedPreset) ? selectedPreset : "Default";
+
+            TouchActions = [.. model.TouchActions];
+            Gesture5Visible = model.GestureSlots.Count > 4;
+            Gesture6Visible = model.GestureSlots.Count > 5;
+            string[] labels = ["", "", "", "", "", ""];
+            for (var index = 0; index < 6; index++)
+            {
+                if (index < model.GestureSlots.Count)
+                {
+                    var slot = model.GestureSlots[index];
+                    labels[index] = slot.Label;
+                    var stored = _gestureChoices.GetValueOrDefault(GestureKey(model, slot.KeyId), slot.DefaultAction);
+                    SetGestureValue(index, model.TouchActions.Contains(stored) ? stored : slot.DefaultAction);
+                }
+            }
+
+            GestureLabel1 = labels[0];
+            GestureLabel2 = labels[1];
+            GestureLabel3 = labels[2];
+            GestureLabel4 = labels[3];
+            GestureLabel5 = labels[4];
+            GestureLabel6 = labels[5];
+        }
+        finally
+        {
+            _isLoading = wasLoading;
+        }
+
+        Save();
+    }
+
+    private void CaptureGestureChoices()
+    {
+        for (var index = 0; index < _model.GestureSlots.Count; index++)
+        {
+            var value = GetGestureValue(index);
+            if (!string.IsNullOrEmpty(value) && _model.TouchActions.Contains(value))
+            {
+                _gestureChoices[GestureKey(_model, _model.GestureSlots[index].KeyId)] = value;
+            }
+        }
     }
 
     private static QcyNoiseMode ToNoiseMode(string value) => value switch
@@ -1184,12 +1439,13 @@ public partial class MainPageViewModel : ObservableObject
         _ => QcyNoiseMode.NoiseCancellation,
     };
 
-    private static QcyNoiseControlState ToNoiseControl(string mode, string cancellationMode) =>
+    private QcyNoiseControlState ToNoiseControl(string mode, string cancellationMode) =>
         QcyNoiseControlState.Create(
             ToNoiseMode(mode),
             NoiseCancellationModeIds.GetValueOrDefault(
                 cancellationMode,
-                QcyNoiseCancellationMode.Adaptive));
+                QcyNoiseCancellationMode.Adaptive),
+            _model);
 
     private bool TryGetSelectedNoiseControl(out QcyNoiseControlState state)
     {
@@ -1238,8 +1494,8 @@ public partial class MainPageViewModel : ObservableObject
         _ => "Never",
     };
 
-    private static string FromTouchAction(byte id) =>
-        TouchActionIds.FirstOrDefault(pair => pair.Value == id).Key ?? "No action";
+    private string FromTouchAction(byte id) =>
+        id < _model.TouchActions.Count ? _model.TouchActions[id] : "No action";
 
     private static string FriendlyError(Exception exception) => exception switch
     {

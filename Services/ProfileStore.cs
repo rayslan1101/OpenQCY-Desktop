@@ -67,6 +67,13 @@ public sealed class ProfileStore
             profile.DisconnectTimeout = TranslateDisconnectTimeout(profile.DisconnectTimeout);
         }
 
+        if (profile.ProfileVersion < 5)
+        {
+            profile.ProfileVersion = 5;
+            profile.LastModelId = string.IsNullOrWhiteSpace(profile.LastModelId) ? "n70" : profile.LastModelId;
+            profile.Gestures ??= [];
+        }
+
         profile.EqBands = profile.EqBands
             .Select(value => Math.Clamp(value, -8, 8))
             .ToArray();

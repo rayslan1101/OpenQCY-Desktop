@@ -15,10 +15,28 @@ Baixe e execute `OpenQCY-Desktop-Setup.exe`. O instalador é autocontido, instal
 > [!NOTE]
 > As compilações comunitárias ainda não são assinadas. O Windows pode exibir "Editor desconhecido" ou um aviso do Microsoft Defender SmartScreen. Confira o download com o arquivo `SHA256SUMS.txt` da versão.
 
-OpenQCY Desktop é um controlador open source para fones QCY no Windows. O primeiro modelo suportado é o **QCY MeloBuds N70 (HT18)**.
+OpenQCY Desktop é um controlador open source para fones QCY no Windows. Modelos suportados:
+
+| Modelo | Protocolo | Estado |
+| --- | --- | --- |
+| **QCY MeloBuds N70 (HT18)** | Canal de comandos QCY A001 | Validado em hardware |
+| **QCY H3S** | JieLi RCSP no serviço A002 | Todos os recursos implementados e cobertos por testes com firmware simulado |
 
 > [!IMPORTANT]
 > Este é um projeto comunitário independente, sem afiliação, endosso ou suporte da QCY ou da Dongguan Hele Electronics Co., Ltd. QCY e MeloBuds são marcas de seus respectivos proprietários.
+
+## QCY H3S
+
+O H3S usa um chip JieLi, com outro serviço BLE (`A002`) e outro formato de pacotes em relação ao N70. O OpenQCY o reconhece pelo vendor ID anunciado (`16764`) e adapta a interface automaticamente:
+
+- bateria esquerda/direita (sem cartão de estojo, por ser headphone)
+- cancelamento de ruído com as cinco cenas do H3S (adaptativo, interno, trajeto, ruidoso e anti-vento), transparência e normal
+- equalizador de dez bandas (32 Hz–16 kHz) com as sete predefinições do H3S e curva personalizada
+- toque simples, duplo e triplo configuráveis em cada lado
+- LDAC, conexão com dois aparelhos e desligamento automático
+- perfil local reaplicado quando o H3S reconecta
+
+Controles que o H3S não possui (detecção de uso, modo jogo, modo sono, detecção de vento e volume dos avisos) ficam ocultos em vez de enviar comandos supostos. Detalhes do protocolo em [docs/protocol-research.md](docs/protocol-research.md#qcy-h3s-support).
 
 ## Estado do projeto
 

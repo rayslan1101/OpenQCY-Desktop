@@ -1,4 +1,4 @@
-# QCY MeloBuds N70 protocol research
+# QCY protocol research (MeloBuds N70 and H3S)
 
 Status: **hardware validated for the core Windows control path**.
 
@@ -119,3 +119,85 @@ If a variant does not match the validated capability set:
 5. Add the redacted fixture and deterministic parser/encoder tests before enabling a write.
 
 Firmware traffic remains deliberately out of scope.
+
+
+---
+
+# QCY H3S support
+
+Status: **implemented from public interoperability data and covered by a simulated-firmware test suite; awaiting first hardware validation.**
+
+## Identity
+
+| Field | Value |
+| --- | --- |
+| Product | QCY H3S (over-ear ANC headphones) |
+| Advertised vendor ID | `16764` (`0x417C`) |
+| QCY company ID | `0x521C` |
+| Chipset family | JieLi, legacy "ADV" dialect (`(vendorId & 0xF0) == 0x70`) |
+| Windows service | `0000A002-0000-1000-8000-00805F9B34FB` |
+| Command / notification | `00000001` / `00000002` |
+
+The H3S does **not** expose the N70's `A001` service. OpenQCY now picks the service from the advertised vendor ID (A002 first for JieLi products, A001 for the N70) and falls back to the other one when the vendor ID is unknown.
+
+## RCSP framing
+
+```text
+FE DC BA | flags | opcode | paramLen (BE16) | params | EF
+command params:  [sequence, payload...]          flags C0
+response params: [status, sequence, payload...]  flags bit 7 clear, status 0 = success
+```
+
+Notifications can split or join frames. `JieLiFrameAssembler` resynchronizes on the magic, waits for the full length and discards frames with a bad trailer.
+
+## How QCY settings map onto the H3S
+
+| Setting | RCSP path |
+| --- | --- |
+| Handshake | `0x03` GetTargetInfo `FF FF FF FF 00`, then `0xC0` time sync LTV `[05 07 epochBE32]` |
+| Battery | `0xC1` GetADV mask `0x00000D21` → LTV type `0x00` `[left, right, box]` |
+| Gestures, name, in-ear, sleep | `0xC1` GetADV mask `0xFFFFFFFF` → LTV types `0x02`, `0x01`, `0x08`, `0x0A` |
+| Gesture write | `0xC0` SetADV LTV type `0x02` `[side, clicks, function]`, one write per gesture, `0x7F` = no action |
+| ANC scene | QCY block `17 03 mode scene value` tunnelled through opcode `0xFF` |
+| LDAC / dual connection / auto power-off | QCY blocks `0x23` / `0x24` / `0x14` tunnelled through `0xFF` |
+| Reads of tunnelled settings | `0xFF` with `[FE 01 opcode]` |
+| Equalizer read | `0x07` GetSysInfo `FF 00 00 00 10` → attribute `0x04` `[mode, 10 gains]` |
+| Equalizer write | `0x08` SetSysInfo `FF 0C 04 mode gains×10`; presets send `0x7F` gains, custom mode `0xFF` sends signed tenths of a dB |
+
+### H3S ANC scenes
+
+The H3S numbers its noise-cancellation scenes differently from the N70, so the same UI choice produces different bytes:
+
+| UI mode | N70 parameters | H3S parameters |
+| --- | --- | --- |
+| Adaptive | `01 05 00` | `01 05 00` |
+| Indoor | `01 01 02` | `01 03 02` |
+| Commuting | `01 02 02` | `01 02 02` |
+| Noisy | `01 03 02` | `01 01 02` |
+| Anti-wind | `01 04 00` | `01 04 00` |
+| Transparency | `03 01 04` | `03 01 04` |
+| Normal | `02 00 00` | `02 00 00` |
+
+### H3S feature set
+
+Following QCY's product database for vendor `16764`: five ANC scenes, transparency, ten-band EQ (32 Hz–16 kHz, ±8 dB) with seven presets (Spatial, Default, Pop, Bass boost, Rock, Soft, Classical), single/double/triple tap mapping on each side, LDAC, dual-device connection and auto power-off. Wear detection, game mode, sleep mode, wind detection and prompt volume are not offered by the H3S and are hidden in the UI.
+
+The official app lists a fourth "touch four times" gesture, but legacy JL firmware has no ADV encoding for it, so OpenQCY does not offer it rather than guess.
+
+## Confirmation rules
+
+- A setting counts as applied only after a status-0 RCSP response, the returned state block, or a read-back that shows the new value.
+- A non-zero RCSP status fails the command immediately; a read-back that still shows the old value is reported as a rejection.
+- The equalizer is re-read after every write and compared with the requested mode and curve.
+
+## Validating on real hardware
+
+Run the diagnostic probe with the headphones powered on and in pairing range:
+
+```powershell
+dotnet run --project Diagnostics/OpenQCY.Probe -- --h3s
+```
+
+It prints the model, firmware, battery, ANC scene, gestures, LDAC, multipoint, auto power-off, equalizer and the full TX/RX trace. Please attach that output (with addresses redacted) to a protocol-capture issue if anything differs.
+
+Sources compared: [Quicky product database and JieLi RCSP notes](https://github.com/hui1601/Quicky).
